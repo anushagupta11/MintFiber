@@ -1,14 +1,17 @@
 # MintFiber
-Advanced Web Enumeration and Security Scanner designed for Ethical Hackers and Penetration testers.
 
-# 🚨 MintFiber - Advanced Web Enumeration & Security Scanner
+Advanced Web Enumeration and Security Scanner designed for Ethical Hackers and Penetration Testers.
+
+# 🚨 MintFiber v3.0 — Advanced Web Enumeration & Security Scanner
 
 > **Crafted by:** [Anusha Gupta](https://github.com/anushagupta11) & [Avik Samanta](https://github.com/avik-root)
 
 ---
 
 ## 🚀 What is MintFiber?
+
 **MintFiber** is your go-to command-line toolkit for comprehensive web reconnaissance and vulnerability scanning. It blends deep subdomain discovery with real-time threat detection and is tailor-made for:
+
 - 🛡️ Ethical Hackers
 - 🕵️‍♀️ Penetration Testers
 - 🔍 Bug Bounty Hunters
@@ -17,29 +20,41 @@ Advanced Web Enumeration and Security Scanner designed for Ethical Hackers and P
 
 ## ⚙️ Key Features
 
-### 🌐 Subdomain Enumeration
-- Sources include `crt.sh` and the **Wayback Machine**
+### 🌐 Subdomain Enumeration (3 sources)
+- **crt.sh** — Certificate transparency logs
+- **Wayback Machine** — Historical URL archive
+- **HackerTarget** — Free DNS search API
 - Automatically filters wildcards and duplicates
-- Efficient and sorted collection
+- Sources run in parallel for speed
 
-### 🔐 Security Checks
-- **CSRF**: Detects forms missing anti-CSRF tokens
-- **Clickjacking**: Checks for missing `X-Frame-Options` or `CSP` headers
-- **XSS Indicators**: Detects potentially exploitable forms
+### 🔐 Vulnerability Scanners
+| Scanner | What It Checks |
+|---------|----------------|
+| **Clickjacking** | Missing `X-Frame-Options`, CSP `frame-ancestors`, and meta tag fallback |
+| **XSS** | Reflected payloads across multiple parameters (`q`, `search`, `id`, etc.) with multiple test vectors |
+| **CSRF** | Forms missing anti-CSRF tokens + session cookies without `SameSite` attribute |
+| **Open Redirect** | Common redirect parameters (`next`, `url`, `goto`, etc.) pointing to external domains |
+| **Security Headers** | Audits HSTS, CSP, X-Content-Type-Options, X-Frame-Options, Referrer-Policy, Permissions-Policy |
 
 ### 🧠 Integrated Nmap Scanning
-- Auto-detects and optionally installs `nmap`
-- Runs detailed service and vulnerability scans:  
-  `nmap -Pn -sCV --script=vuln`
+- Auto-detects `nmap` installation (no unsafe auto-install)
+- **Light mode**: `nmap -Pn -sV --top-ports 100`
+- **Heavy mode**: `nmap -Pn -sCV --script=vuln`
 
-### 💾 Output & Logging
-- All scans saved in a specified output file
-- Neatly formatted vulnerability reports for each subdomain
+### 💾 Output & Reporting
+- Dual output: structured `.json` + human-readable `.txt`
+- Color-coded terminal output with per-subdomain progress
+- Summary table at scan completion
+- Scan duration tracking
 
 ### 🎨 Terminal UI
-- Dynamic ASCII banner via `figlet` + `lolcat`
-- Colored output using `colorama`
-- Designed to impress, built for clarity
+- Built-in ASCII banner (no external dependencies like `figlet`/`lolcat`)
+- Color-coded output using `colorama`
+- Live progress counter: `[12/87] Scanning sub.example.com...`
+
+### 🔀 Dual Mode
+- **Interactive** — guided prompts when no arguments are given
+- **CLI** — fully scriptable with command-line flags
 
 ---
 
@@ -56,43 +71,74 @@ cd mintfiber
 pip install -r requirements.txt
 ```
 
-### 🔧 Install System Tools (Linux/macOS)
+### 🔧 Optional: Install Nmap
 ```bash
-sudo apt install nmap figlet lolcat -y
-# or
-brew install nmap figlet lolcat
+# Linux
+sudo apt install nmap -y
+
+# macOS
+brew install nmap
+
+# Windows — download from https://nmap.org/download.html
 ```
 
 ---
 
 ## 🚀 How to Use
-Run the tool using:
+
+### Interactive Mode
 ```bash
-python3 mintfiber.py
+python MintFiber_v3.0.py
+```
+You'll be prompted for the domain, output file, nmap preference, and thread count.
+
+### CLI Mode
+```bash
+# Quick scan
+python MintFiber_v3.0.py -d example.com
+
+# Full scan with nmap and custom output
+python MintFiber_v3.0.py -d example.com -o report.txt --nmap heavy -t 10
+
+# Suppress banner
+python MintFiber_v3.0.py -d example.com --no-banner
+
+# Show version
+python MintFiber_v3.0.py --version
 ```
 
-You'll be prompted to:
-1. Enter the domain (e.g., `example.com`)
-2. Choose a file name to save the report
-
-**MintFiber** will then:
-- 🔍 Enumerate subdomains
-- 📡 Perform Nmap scans
-- 🧪 Run security tests (CSRF, Clickjacking, XSS)
-- 🗃️ Save everything to your output file
+### CLI Flags
+| Flag | Description |
+|------|-------------|
+| `-d, --domain` | Target domain (e.g., `example.com`) |
+| `-o, --output` | Output file name (default: `<domain>_scan.txt`) |
+| `-t, --threads` | Number of threads (default: 5) |
+| `--nmap` | Run Nmap scans — `light` (top 100 ports) or `heavy` (vuln scripts) |
+| `--no-banner` | Suppress the ASCII banner |
+| `-v, --version` | Show version and exit |
 
 ---
 
 ## 📋 Sample Output
+
 ```text
-[+] Vulnerability Results for blog.example.com:
-  - XSS: Vulnerable
-  - Clickjacking: Vulnerable
-  - CSRF: Not Found
-  - Nmap Scan:
-    PORT   STATE SERVICE
-    80/tcp open  http
-    ...
+══════════════════════════════════════════════════════════════════════
+  Target: blog.example.com
+──────────────────────────────────────────────────────────────────────
+  Clickjacking   : Vulnerable
+  XSS            : Potentially Vulnerable (reflected in: q=<xss_mf_test>)
+  CSRF           : Not Vulnerable
+  Open Redirect  : Not Found
+──────────────────────────────────────────────────────────────────────
+  Security Headers:
+    HSTS                           : Missing
+    CSP                            : Missing
+    X-Content-Type-Options         : Present
+    X-Frame-Options                : Missing
+    Referrer-Policy                : Present
+    Permissions-Policy             : Missing
+    X-XSS-Protection (legacy)     : Present
+══════════════════════════════════════════════════════════════════════
 ```
 
 ---
@@ -110,4 +156,3 @@ You'll be prompted to:
 **MIT License** © 2025 MintFiber Team
 
 > _"Scan smart. Stay ahead. Use MintFiber."_
-
